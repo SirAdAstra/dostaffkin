@@ -1,6 +1,6 @@
 # 🚚 Dostaffkin — Delivery Service Web App
 
-A modern, responsive multi-page delivery calculator and tracking web application built with **Angular 21 (Standalone Components, Signals)** with **Leaflet**, **OpenStreetMap** and the **Geoapify API**. It allows users to calculate delivery routes and costs interactively based on distance, size, and speed preferences, place orders via a REST API, and track delivery status in real time.
+A modern, responsive multi-page delivery calculator and tracking web application built with **Angular 21 (Standalone Components, Signals)**, **Leaflet** and the **Geoapify API** (map tiles based on OpenStreetMap data, address autocomplete, routing). It allows users to calculate delivery routes and costs interactively based on distance, size, and speed preferences, place orders via a REST API, and track delivery status in real time.
 
 ![status](https://img.shields.io/badge/status-active-brightgreen)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -12,11 +12,10 @@ A modern, responsive multi-page delivery calculator and tracking web application
 
 **[▶ Live Demo](https://siradastra.github.io/dostaffkin/)**
 
-> 🚧 **Migration in progress:** the map, address suggestions and routing are moving from Yandex Maps to Leaflet + OpenStreetMap + Geoapify. This README already describes the new stack; the code and the live demo still use Yandex Maps until the migration is finished.
-
 ## ✨ Features
 
-- **Interactive Route & Cost Calculation:** Renders the map with Leaflet and OpenStreetMap tiles, uses Geoapify Address Autocomplete for address suggestions and Geoapify Routing API to build the route and compute exact delivery distance, estimated time, and cost based on package size and delivery speed.
+- **Interactive Route & Cost Calculation:** Renders the map with Leaflet and Geoapify map tiles (OpenStreetMap data), uses Geoapify Address Autocomplete for address suggestions and Geoapify Routing API to build the route and compute exact delivery distance, estimated time, and cost based on package size and delivery speed.
+- **Address Suggestions with RxJS:** Requests are sent only after the user stops typing (`debounceTime`), outdated requests are cancelled (`switchMap`), and network errors do not break the suggestion stream.
 - **Dynamic Pricing & Speed Tiers:** Custom pricing tiers (from XS to Max) with configurable rates and express delivery multipliers (`+15%` cost, `-30%` delivery time).
 - **Order Placement & Management:** Reactive forms with validation for customer details and backend integration with automated error handling via RxJS.
 - **Real-time Order Tracking:** Dedicated tracking page allowing users to query shipment status using order ID numbers.
@@ -27,16 +26,17 @@ A modern, responsive multi-page delivery calculator and tracking web application
 
 - **Framework:** [Angular 21](https://angular.dev/) (Standalone Components, Signals, Reactive Forms)
 - **Language:** TypeScript 5.9
-- **Routing & Networking:** Angular Router, HttpClient with RxJS (`catchError`, `Observable`)
+- **Routing & Networking:** Angular Router, HttpClient with RxJS (`debounceTime`, `switchMap`, `catchError`, `takeUntilDestroyed`)
 - **Styling:** CSS3, Flexbox/Grid, Responsive Media Queries
-- **Maps:** Leaflet (`L.map`, `L.tileLayer`, `L.geoJSON`) with OpenStreetMap tiles
-- **APIs:** Geoapify Address Autocomplete API, Geoapify Routing API, Testologia REST API
+- **Maps:** Leaflet 1.9 (`L.map`, `L.tileLayer`, `L.geoJSON`, `L.circleMarker`) with Geoapify map tiles
+- **APIs:** Geoapify Map Tiles API, Geoapify Address Autocomplete API, Geoapify Routing API, Testologia REST API
 
 ## 🌐 APIs Used
 
 | Purpose | Provider | Auth |
 |---|---|---|
-| Map rendering | [Leaflet](https://leafletjs.com/) + [OpenStreetMap](https://www.openstreetmap.org/) tiles | None |
+| Map rendering | [Leaflet](https://leafletjs.com/) | None |
+| Map tiles | [Geoapify Map Tiles API](https://apidocs.geoapify.com/docs/maps/map-tiles/) (OpenStreetMap data) | API key (free plan) |
 | Address suggestions | [Geoapify Address Autocomplete API](https://www.geoapify.com/address-autocomplete/) | API key (free plan) |
 | Route distance & geometry | [Geoapify Routing API](https://apidocs.geoapify.com/docs/routing/) | API key (free plan) |
 | Backend order creation & tracking info | [Testologia REST API](https://testologia.ru/) | None (Public Test Endpoint) |
@@ -84,7 +84,9 @@ npm install
 npm start
 ```
 
-Then open `http://localhost:4200` in your browser.
+Then open `http://localhost:4200/dostaffkin/` in your browser (the app uses `baseHref: /dostaffkin/` for GitHub Pages).
+
+The Geoapify key is visible in the browser, so restrict it in the Geoapify dashboard: add your origins (for example `http://localhost:4200`) to **Allowed HTTP Origins** for API requests, and to **Allowed HTTP Referers** for map tiles.
 
 ## 🗺️ Roadmap / TODO (Refactoring & Enhancements)
 
@@ -93,14 +95,15 @@ Then open `http://localhost:4200` in your browser.
 - [ ] **Reactive Forms Enhancement:** Add robust custom validators for phone numbers and email formats in `orderForm`.
 - [ ] **Error Handling & Feedback:** Replace browser native `alert()` calls with a clean toast notification service or inline error state banners.
 - [ ] **Loading States & Skeletons:** Implement loading spinners / skeleton loaders during map initialization, route calculation, and API requests.
-- [ ] **TypeScript Strictness:** Remove `any` types across components and replace them with strict interface definitions for API payloads, routes, and responses.
+- [ ] **TypeScript Strictness:** Remove the remaining `any` types (`DeliveryApi` payloads and responses, `Track` component) and replace them with strict interface definitions.
+- [ ] **Keyboard Navigation:** Select address suggestions with arrow keys and Enter (`aria-selected`, `aria-activedescendant`).
 - [ ] **Unit Testing:** Add comprehensive unit tests with Vitest for services and components (`delivery-api.spec.ts`, `order.spec.ts`).
 
 ## 🙏 Credits
 
 - Map library: [Leaflet](https://leafletjs.com/)
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-- Address autocomplete and routing by [Geoapify](https://www.geoapify.com/)
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), map style © [OpenMapTiles](https://openmaptiles.org/)
+- Map tiles, address autocomplete and routing by [Geoapify](https://www.geoapify.com/)
 - Training & Intensive by [Itlogia](https://itlogia.ru/)
 
 ## 📄 License

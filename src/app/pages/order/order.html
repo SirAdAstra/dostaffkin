@@ -1,4 +1,4 @@
-<div id="map"></div>
+<div class="map" #map></div>
 <app-header />
 <aside class="main" id="sidebar">
   <div class="main-header">
@@ -17,8 +17,18 @@
             [attr.disabled]="!!orderId()"
             placeholder="Откуда: начните вводить адрес"
             autocomplete="off"
+            (blur)="closeSuggestions('from')"
+            (keydown.escape)="closeSuggestions('from')"
           />
-          <div class="main-ac" id="fromAc" role="listbox" aria-label="Подсказки адресов"></div>
+          @if (suggestions.from().length) {
+            <div class="main-ac" role="listbox" aria-label="Подсказки адресов">
+              @for (s of suggestions.from(); track $index) {
+                <div class="main-ac-item" role="option" (mousedown)="selectSuggestion('from', s)">
+                  {{ s.text }}
+                </div>
+              }
+            </div>
+          }
         </div>
         @if (
           this.routeForm.get('from')?.invalid &&
@@ -35,14 +45,24 @@
             [attr.disabled]="!!orderId()"
             placeholder="Куда: начните вводить адрес"
             autocomplete="off"
+            (blur)="closeSuggestions('to')"
+            (keydown.escape)="closeSuggestions('to')"
           />
-          <div class="main-ac" id="toAc" role="listbox" aria-label="Подсказки адресов"></div>
+          @if (suggestions.to().length) {
+            <div class="main-ac" role="listbox" aria-label="Подсказки адресов">
+              @for (s of suggestions.to(); track $index) {
+                <div class="main-ac-item" role="option" (mousedown)="selectSuggestion('to', s)">
+                  {{ s.text }}
+                </div>
+              }
+            </div>
+          }
         </div>
         @if (
           this.routeForm.get('to')?.invalid &&
           (this.routeForm.get('to')?.dirty || this.routeForm.get('to')?.touched)
         ) {
-          <label for="from" class="input-error">Заполните поле Куда</label>
+          <label for="to" class="input-error">Заполните поле Куда</label>
         }
       </div>
     </div>
@@ -92,38 +112,39 @@
         id="calc"
         class="button calculate-button"
         type="button"
-        [disabled]="routeForm.invalid"
+        [disabled]="routeForm.invalid || !points.from() || !points.to()"
         (click)="calculate()"
       >
         Рассчитать
       </button>
     </div>
     <div class="main-result" id="result">
+      @let result = calculationResult();
       <div class="main-result-title">Расчеты вашего заказа</div>
       <div class="main-result-lines">
         <div class="main-result-line">
           <span>Расстояние</span
           ><span id="distanceValue">{{
-            calculationResult() ? calculationResult().distance + ' км' : '—'
+            result ? result.distance + ' км' : '—'
           }}</span>
         </div>
         <div class="main-result-line">
           <span>Доставим через</span
           ><span id="durationValue">{{
-            calculationResult() ? calculationResult().duration + ' дн.' : '—'
+            result ? result.duration + ' дн.' : '—'
           }}</span>
         </div>
         <div class="main-result-line">
           <span>Тариф</span
           ><span id="rateValue">{{
-            calculationResult() ? calculationResult().rate + ' ₽/км' : '—'
+            result ? result.rate + ' ₽/км' : '—'
           }}</span>
         </div>
       </div>
       <div class="main-price">
         <div class="main-price-label">Итого</div>
         <div class="main-price-value" id="totalValue">
-          {{ calculationResult() ? calculationResult().total : '—' }}
+          {{ result ? result.total : '—' }}
         </div>
       </div>
     </div>
